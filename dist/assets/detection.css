@@ -1,0 +1,60 @@
+.detection-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 18px;
+  margin: 16px 0 15px;
+}
+
+.detection-threshold {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 10px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.detection-threshold input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
+.detection-threshold output { color: var(--accent); font-variant-numeric: tabular-nums; }
+.detection-preview {
+  display: grid;
+  place-items: center;
+  background: #171a1c;
+  border-radius: 7px;
+  overflow: hidden;
+}
+#detection-canvas { display: block; width: auto; max-width: 100%; height: auto; max-height: min(59vh, 660px); }
+
+.detection-table { margin-top: 14px; }
+.detection-table tbody th { background: #fff; color: inherit; font-size: .94rem; font-weight: 600; }
+.detection-table tbody tr:last-child th { border-bottom: 0; }
+
+.detection-check { display: flex; align-items: center; gap: 8px; font-size: .94rem; }
+.detection-check input { accent-color: var(--accent); }
+.detection-dimensions { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 12px 0; }
+.detection-dimensions label { display: grid; gap: 5px; color: var(--muted); font-size: .9rem; }
+.detection-dimensions input { width: 12ch; min-height: 38px; padding: 5px 8px; background: #fff; border: 1px solid var(--line); border-radius: 5px; }
+
+.detection-map-wrap { width: min(100%, 550px); margin-top: 13px; }
+.detection-map {
+  position: relative;
+  height: clamp(155px, 28vw, 235px);
+  border: 1px solid #53656d;
+  background-color: #1e272c;
+  background-image: linear-gradient(#344348 1px, transparent 1px), linear-gradient(90deg, #344348 1px, transparent 1px);
+  background-size: 10% 10%;
+}
+.detection-pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 3px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #c4eef3;
+  color: #152729;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.detection-map-axis { display: flex; justify-content: space-between; gap: 10px; margin-top: 5px; font-size: .85rem; color: var(--muted); }

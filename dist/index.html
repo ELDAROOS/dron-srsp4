@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Подготовка данных | DRON</title>
+  <link rel="stylesheet" href="assets/app.css">
+  <script src="assets/telemetry.js" defer></script>
+  <script src="assets/frame.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">DRON</a>
+      <nav aria-label="Этапы проекта">
+        <ol>
+          <li><a href="index.html" aria-current="page">Данные</a></li>
+          <li><a href="etapy/02-trassa.html">Маршрут</a></li>
+          <li><a href="etapy/03-upravlenie.html">Полёт</a></li>
+          <li><a href="etapy/04-obekty.html">Объекты</a></li>
+          <li><a href="etapy/05-karta.html">Карта</a></li>
+          <li><a href="etapy/06-koordinaty.html">Координаты</a></li>
+          <li><a href="etapy/07-reshenie.html">Решения</a></li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="home-hero" aria-labelledby="stage-title">
+      <div class="home-hero-inner">
+        <div class="hero-copy">
+          <p class="kicker">Этап 1 из 7</p>
+          <h1 id="stage-title">Подготовка данных</h1>
+          <p class="lead">Как камера, GPS и спектральные датчики помогают дрону обследовать поле.</p>
+          <div class="section-links">
+            <a href="#demo-heading">Обработать телеметрию</a>
+            <a href="#frame-heading">Обработать кадр</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="assets/field-drone.webp" alt="Квадрокоптер с камерой над полем" width="1672" height="941" fetchpriority="high">
+      </div>
+    </section>
+    <div class="content">
+      <section class="panel" aria-labelledby="demo-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="demo-heading" tabindex="-1">Подготовка телеметрии</h2>
+            <p class="note" id="dataset-name"></p>
+          </div>
+          <button class="action" id="process" type="button">Обработать данные</button>
+        </div>
+        <div class="stage-controls">
+          <label class="file-field">Загрузить CSV
+            <input id="telemetry-file" type="file" accept=".csv,text/csv" aria-describedby="csv-format">
+          </label>
+          <div class="control-buttons">
+            <button class="action secondary" id="demo-telemetry" type="button">Вернуть пример</button>
+            <button class="action secondary" id="download-example" type="button">Скачать пример CSV</button>
+          </div>
+        </div>
+        <p class="note" id="csv-format">Поля <code>time_s, latitude, longitude, red, nir</code>. Координаты в градусах, Red и NIR от 0 до 1. Поддерживаются запятая и точка с запятой как разделители.</p>
+        <p class="note status-line" id="telemetry-input-status" role="status"></p>
+        <dl class="stats">
+          <div><dt>Записей в наборе</dt><dd id="row-count"></dd></div>
+          <div><dt>Удалено при очистке</dt><dd id="discard-count"></dd></div>
+          <div><dt>Показано в таблице</dt><dd id="preview-count"></dd></div>
+        </dl>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Таблица телеметрии">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Время, с</th><th scope="col">Широта, °</th><th scope="col">Долгота, °</th>
+                <th scope="col">Red</th><th scope="col">NIR</th><th scope="col" id="normalized-heading" hidden>Red, норм.</th>
+              </tr>
+            </thead>
+            <tbody id="telemetry"></tbody>
+          </table>
+        </div>
+        <p class="note status-line" id="processing-status" role="status"></p>
+        <button class="action secondary" id="export-telemetry" type="button" disabled>Скачать обработанный CSV</button>
+      </section>
+
+      <section class="panel" aria-labelledby="frame-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="frame-heading" tabindex="-1">Обработка кадров в OpenCV.js</h2>
+            <p class="note">Медианный фильтр 3 × 3 убирает одиночные пиксельные выбросы.</p>
+          </div>
+          <button class="action" id="demo-frame" type="button">Обработать пример кадра</button>
+        </div>
+        <div class="stage-controls">
+          <label class="file-field">Загрузить кадр
+            <input id="frame-file" type="file" accept="image/png,image/jpeg,image/webp">
+          </label>
+          <div class="control-buttons">
+            <button class="action secondary" id="camera-toggle" type="button">Включить камеру</button>
+            <button class="action secondary" id="camera-capture" type="button" disabled>Сделать кадр</button>
+          </div>
+        </div>
+        <p class="note status-line" id="camera-status" role="status"></p>
+        <video id="camera-preview" aria-label="Предпросмотр камеры" autoplay muted playsinline hidden></video>
+        <div id="frame-pair" class="frame-pair" hidden>
+          <figure>
+            <canvas id="frame-before" aria-label="Кадр до обработки" hidden></canvas>
+            <figcaption>Исходный кадр</figcaption>
+          </figure>
+          <figure>
+            <canvas id="frame-after" aria-label="Кадр после медианного фильтра" hidden></canvas>
+            <figcaption>После фильтрации</figcaption>
+          </figure>
+        </div>
+        <p class="note status-line" id="frame-status" role="status"></p>
+      </section>
+
+      <section class="panel explanation" aria-labelledby="data-heading">
+        <h2 id="data-heading">Как подготовить набор данных</h2>
+        <p>При сборе данных сохраняйте время съёмки каждого кадра и время измерения GPS, чтобы сопоставить кадр с ближайшей записью телеметрии. Карта района связывает полученные координаты с начальным положением и целью в следующем этапе.</p>
+        <p>В телеметрии удаляются записи с пропусками, недопустимыми значениями или повторным временем. Координаты сглаживаются по соседним измерениям в пределах одной секунды. Для сравнения показаний добавляется нормализованный Red. Исходные значения обоих спектральных каналов остаются в CSV для расчёта NDVI.</p>
+        <p class="note">Пример телеметрии и кадр синтетические. Кадр обрабатывается отдельно от CSV. Обычная камера даёт цветное изображение, а для NDVI нужны согласованные измерения Red и NIR.</p>
+      </section>
+      <noscript><p>Для обработки данных и кадров включите JavaScript.</p></noscript>
+      <section class="panel">
+        <h2>Сквозной прогон дрона</h2>
+        <p class="note">Один маршрут связывает симуляцию полёта, GPS, YOLOv8, карту и решение по NDVI. Для расчёта NDVI также доступна <a href="etapy/07-reshenie.html#ndvi-raster">архивная пара каналов USDA NAIP</a>.</p>
+        <a class="action secondary" href="etapy/07-reshenie.html#mission">Открыть сквозной прогон</a>
+      </section>
+      <div class="page-links">
+        <a class="action" href="etapy/02-trassa.html">Следующий этап</a>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div>DRON <span>Проектирование интеллектуальных систем управления</span></div>
+  </footer>
+</body>
+</html>

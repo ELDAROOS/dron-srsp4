@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Создание карты | DRON</title>
+  <link rel="stylesheet" href="../assets/app.css">
+  <link rel="stylesheet" href="../assets/route.css">
+  <link rel="stylesheet" href="../assets/slam.css">
+  <script src="../assets/route-planner.js" defer></script>
+  <script src="../assets/field-map.js" defer></script>
+  <script src="../assets/flight-model.js" defer></script>
+  <script src="../assets/slam-model.js" defer></script>
+  <script src="../assets/geodesy.js" defer></script>
+  <script src="../assets/mission-model.js" defer></script>
+  <script src="../assets/slam-page.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand">DRON</a>
+      <nav aria-label="Этапы проекта">
+        <ol>
+          <li><a href="../index.html">Данные</a></li>
+          <li><a href="02-trassa.html">Маршрут</a></li>
+          <li><a href="03-upravlenie.html">Полёт</a></li>
+          <li><a href="04-obekty.html">Объекты</a></li>
+          <li><a href="05-karta.html" aria-current="page">Карта</a></li>
+          <li><a href="06-koordinaty.html">Координаты</a></li>
+          <li><a href="07-reshenie.html">Решения</a></li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="stage-title">
+      <div class="hero-copy">
+        <p class="kicker">Этап 5 из 7</p>
+        <h1 id="stage-title">Создание карты</h1>
+        <p class="lead">Проследите, как дрон восстанавливает своё положение и строит карту по наблюдениям неподвижных ориентиров.</p>
+      </div>
+    </section>
+    <div class="content">
+      <section class="panel" aria-labelledby="slam-heading">
+        <h2 id="slam-heading">Построение карты в EKF-SLAM</h2>
+        <p class="note">Учебный участок у села Бесагаш · 360 × 240 м</p>
+        <div class="slam-workspace">
+          <figure class="route-map slam-figure">
+            <div class="map-surface">
+              <canvas id="slam-map" width="810" height="550" role="img" aria-label="Карта ориентиров и траекторий дрона" aria-describedby="slam-map-note"></canvas>
+            </div>
+            <figcaption>
+              <ul class="map-legend" aria-label="Условные обозначения">
+                <li><span class="slam-legend-estimate" aria-hidden="true"></span>Путь SLAM</li>
+                <li><span class="slam-legend-odometry" aria-hidden="true"></span>Одометрия</li>
+                <li><span class="slam-legend-reference" aria-hidden="true"></span>Контрольный путь</li>
+                <li><span class="slam-legend-landmark" aria-hidden="true"></span>Ориентир</li>
+              </ul>
+              <p class="note" id="slam-import" hidden></p>
+              <p class="note" id="slam-map-note">Стрелка показывает оценку положения дрона. До наблюдения ориентиры на карте отсутствуют.</p>
+            </figcaption>
+          </figure>
+          <div class="slam-controls">
+            <label for="slam-route">Траектория
+              <select id="slam-route">
+                <option value="circle">Круговая</option>
+                <option value="eight">Восьмёрка</option>
+                <option value="custom">Произвольная</option>
+              </select>
+            </label>
+            <label class="slam-check"><input id="slam-observations" type="checkbox" checked> Учитывать ориентиры</label>
+            <label class="slam-check"><input id="slam-reference" type="checkbox" checked> Показать контрольный путь</label>
+            <div class="control-buttons">
+              <button class="action" id="slam-play" type="button">Запустить</button>
+              <button class="action secondary" id="slam-step" type="button">Один шаг</button>
+              <button class="action secondary" id="slam-reset" type="button" disabled>Сначала</button>
+            </div>
+            <p class="note slam-status" id="slam-status" role="status">Готов к запуску.</p>
+          </div>
+        </div>
+        <div class="slam-timeline">
+          <label for="slam-timeline">Ход картирования</label>
+          <output id="slam-index" for="slam-timeline" aria-live="off">0</output>
+          <input id="slam-timeline" type="range" min="0" max="1" value="0">
+        </div>
+        <dl class="slam-metrics">
+          <div><dt>Ориентиров на карте</dt><dd id="slam-count">0</dd></div>
+          <div><dt>Обновлений по ориентирам</dt><dd id="slam-corrections">0</dd></div>
+          <div><dt>RMSE одометрии, м</dt><dd id="slam-odometry-error">0</dd></div>
+          <div><dt>RMSE SLAM, м</dt><dd id="slam-estimate-error">0</dd></div>
+        </dl>
+      </section>
+      <section class="panel" aria-labelledby="landmarks-heading">
+        <h2 id="landmarks-heading">Объекты на карте</h2>
+        <p class="note">X растёт вправо, Y — вниз от верхнего левого угла участка. Все координаты локальные.</p>
+        <div class="table-wrap slam-table" tabindex="0" role="region" aria-label="Координаты ориентиров">
+          <table>
+            <thead><tr><th scope="col">Ориентир</th><th scope="col">X, м</th><th scope="col">Y, м</th><th scope="col">Наблюдений</th><th scope="col">Неопределённость, м</th></tr></thead>
+            <tbody id="slam-landmarks"><tr><td colspan="5">Ориентиры появятся после первых наблюдений.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel explanation" aria-labelledby="slam-method-heading">
+        <h2 id="slam-method-heading">Как работает картирование</h2>
+        <p>Одометрия суммирует зашумлённые смещения дрона. EKF-SLAM использует те же смещения для прогноза и корректирует положение дрона и ориентиров по повторным измерениям расстояния и угла. Стартовая точка, курс и идентификаторы ориентиров в симуляции известны.</p>
+        <p>Положение ориентиров фильтр получает только из наблюдений условного датчика с дальностью 76 м. Контрольный путь из симулятора полёта нужен для проверки: RMSE показывает среднеквадратическую ошибку оценки положения относительно него. Неопределённость ориентиров рассчитывается из дисперсий оценок X и Y.</p>
+      </section>
+      <noscript><p>Для построения карты включите JavaScript.</p></noscript>
+      <div class="page-links">
+        <a class="action secondary" href="04-obekty.html">Предыдущий этап</a>
+        <a class="action" href="06-koordinaty.html">Следующий этап</a>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div>DRON <span>Проектирование интеллектуальных систем управления</span></div>
+  </footer>
+</body>
+</html>

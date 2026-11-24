@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Обнаружение объектов | DRON</title>
+  <link rel="stylesheet" href="../assets/app.css">
+  <link rel="stylesheet" href="../assets/detection.css">
+  <script src="../assets/detection-sample.js" defer></script>
+  <script src="../assets/yolo-detector.js" defer></script>
+  <script src="../assets/detection-page.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand">DRON</a>
+      <nav aria-label="Этапы проекта">
+        <ol>
+          <li><a href="../index.html">Данные</a></li>
+          <li><a href="02-trassa.html">Маршрут</a></li>
+          <li><a href="03-upravlenie.html">Полёт</a></li>
+          <li><a href="04-obekty.html" aria-current="page">Объекты</a></li>
+          <li><a href="05-karta.html">Карта</a></li>
+          <li><a href="06-koordinaty.html">Координаты</a></li>
+          <li><a href="07-reshenie.html">Решения</a></li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="stage-title">
+      <div class="hero-copy">
+        <p class="kicker">Этап 4 из 7</p>
+        <h1 id="stage-title">Обнаружение объектов</h1>
+        <p class="lead">Запустите YOLOv8n на кадре с дрона или своём снимке и проверьте, какие объекты выделила модель.</p>
+      </div>
+    </section>
+    <div class="content">
+      <section class="panel" aria-labelledby="detector-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="detector-heading">Анализ кадра</h2>
+            <p class="note" id="detection-source"></p>
+          </div>
+          <button class="action" id="detection-run" type="button" disabled>Распознать объекты</button>
+        </div>
+        <div class="detection-controls">
+          <label class="file-field">Загрузить кадр
+            <input id="detection-file" type="file" accept="image/jpeg,image/png,image/webp">
+          </label>
+          <button class="action secondary" id="detection-demo" type="button" disabled>Вернуть пример</button>
+          <label class="detection-threshold" for="detection-threshold">
+            Порог уверенности <output id="detection-threshold-value" for="detection-threshold">30%</output>
+            <input id="detection-threshold" type="range" min="10" max="95" value="30" step="5">
+          </label>
+        </div>
+        <div class="detection-preview">
+          <canvas id="detection-canvas" role="img" aria-label="Кадр для распознавания" width="680" height="510"></canvas>
+        </div>
+        <p class="note status-line" id="detection-status" role="status">Загружается учебный кадр…</p>
+        <p class="note" id="detection-credit">На снимке трактор. У модели нет отдельного класса для тракторов, поэтому она может выбрать похожий класс. Фото кадрировано. <a href="https://commons.wikimedia.org/wiki/File:Feldarbeitdrone.jpg">Фото Christian Schirner</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.</p>
+      </section>
+      <section class="panel" aria-labelledby="detection-results-heading">
+        <h2 id="detection-results-heading">Результаты распознавания</h2>
+        <p class="note">Результат включает класс, оценку уверенности и координаты центра рамки. Транспорт отмечается как возможное препятствие.</p>
+        <div class="table-wrap detection-table" tabindex="0" role="region" aria-label="Обнаруженные объекты">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">№</th><th scope="col">Класс модели</th><th scope="col">Уверенность</th>
+                <th scope="col">Центр рамки, px</th><th scope="col" id="detection-local-heading" hidden>X / Y, м</th><th scope="col">Отметка</th>
+              </tr>
+            </thead>
+            <tbody id="detection-results"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="detection-map-heading">
+        <h2 id="detection-map-heading">Координаты на карте</h2>
+        <p class="note">Для снимка сверху укажите размеры области кадра в метрах. Начало координат в левом нижнем углу, X растёт вправо, Y — вверх.</p>
+        <label class="detection-check"><input id="detection-calibrate" type="checkbox" checked> Показать локальные координаты</label>
+        <div id="detection-map-controls">
+          <div class="detection-dimensions">
+            <label>Ширина области, м <input id="detection-ground-width" type="number" min="0.01" max="100000" step="any" value="68"></label>
+            <label>Высота области, м <input id="detection-ground-height" type="number" min="0.01" max="100000" step="any" value="51"></label>
+          </div>
+          <p class="note" id="detection-map-caption">Для примера задан условный масштаб 0,1 м на пиксель.</p>
+          <div class="detection-map-wrap" id="detection-map-wrap" hidden>
+            <div id="detection-map" class="detection-map" role="img" aria-label="Локальная карта объектов"></div>
+            <div class="detection-map-axis"><span>0, 0</span><span id="detection-map-extent"></span></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel explanation" aria-labelledby="detection-method-heading">
+        <h2 id="detection-method-heading">Как читать результат</h2>
+        <p>YOLOv8n обучена на классах COCO. Модель определяет класс и границы видимого объекта, а порог убирает предсказания с низкой уверенностью. Земля, лесополоса и водоём требуют отдельных данных или другой модели.</p>
+        <p>Привязка к локальной карте предполагает снимок сверху, плоскую поверхность и известный масштаб. Для расчёта широты и долготы понадобятся геопривязка снимка и система координат.</p>
+      </section>
+      <noscript><p>Для запуска распознавания включите JavaScript.</p></noscript>
+      <p class="note"><a href="07-reshenie.html#mission">Посмотреть геопривязку объектов YOLOv8 и выгрузку GeoJSON в сквозном прогоне</a>.</p>
+      <div class="page-links">
+        <a class="action secondary" href="03-upravlenie.html">Предыдущий этап</a>
+        <a class="action" href="05-karta.html">Следующий этап</a>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div>DRON <span>Проектирование интеллектуальных систем управления</span></div>
+  </footer>
+</body>
+</html>

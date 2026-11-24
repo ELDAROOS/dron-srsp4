@@ -1,0 +1,51 @@
+.flight-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 235px);
+  align-items: start;
+  gap: 22px;
+  margin-top: 18px;
+}
+
+.flight-map { margin: 0; }
+#flight-map { display: block; width: 100%; height: auto; }
+.flight-controls { display: grid; gap: 12px; padding: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.flight-controls label { display: grid; min-width: 0; gap: 5px; color: var(--muted); font-size: .9rem; }
+.flight-controls select {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 9px;
+  border: 1px solid #c5cbd2;
+  border-radius: 6px;
+  background: #fff;
+  color: #252a31;
+  font: inherit;
+}
+.flight-controls .flight-status { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.flight-buttons { align-items: center; gap: 7px; margin-top: 3px; }
+.flight-buttons .action { padding-inline: 12px; }
+
+.map-legend .legend-plan { height: 0; border-top: 2px dashed #595f63; }
+.map-legend .legend-flight { height: 3px; background: #176d84; }
+.legend-reference { border: 2px solid #78582c; border-radius: 50%; }
+.legend-aircraft { clip-path: polygon(50% 0, 100% 100%, 50% 77%, 0 100%); background: #244f66; }
+
+.flight-progress { margin-top: 18px; }
+.flight-progress label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: .9rem; }
+.flight-progress span { font-variant-numeric: tabular-nums; }
+.flight-progress progress { width: 100%; height: 9px; display: block; accent-color: var(--accent); }
+
+.flight-metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin: 21px 0 0; }
+.flight-metrics div { padding: 9px 0; border-top: 1px solid var(--line); }
+.flight-metrics dt { min-height: 2.3em; color: var(--muted); font-size: .86rem; line-height: 1.25; }
+.flight-metrics dd { margin: 5px 0 0; font-size: 1.32rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 770px) {
+  .flight-workspace { grid-template-columns: minmax(0, 1fr); }
+  .flight-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .flight-buttons, .flight-controls .flight-status { grid-column: 1 / -1; }
+}
+
+@media (max-width: 525px) {
+  .flight-controls { grid-template-columns: 1fr; }
+  .flight-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

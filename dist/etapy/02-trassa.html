@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Генерация траектории | DRON</title>
+  <link rel="stylesheet" href="../assets/app.css">
+  <link rel="stylesheet" href="../assets/route.css">
+  <script src="../assets/route-planner.js" defer></script>
+  <script src="../assets/field-map.js" defer></script>
+  <script src="../assets/route-page.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand">DRON</a>
+      <nav aria-label="Этапы проекта">
+        <ol>
+          <li><a href="../index.html">Данные</a></li>
+          <li><a href="02-trassa.html" aria-current="page">Маршрут</a></li>
+          <li><a href="03-upravlenie.html">Полёт</a></li>
+          <li><a href="04-obekty.html">Объекты</a></li>
+          <li><a href="05-karta.html">Карта</a></li>
+          <li><a href="06-koordinaty.html">Координаты</a></li>
+          <li><a href="07-reshenie.html">Решения</a></li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="stage-title">
+      <div class="hero-copy">
+        <p class="kicker">Этап 2 из 7</p>
+        <h1 id="stage-title">Генерация траектории</h1>
+        <p class="lead">Постройте маршрут между стартом и целью, обойдите препятствия и сравните охват поля.</p>
+      </div>
+    </section>
+    <div class="content">
+      <section class="panel route-panel" aria-labelledby="map-heading">
+        <div class="route-header">
+          <div>
+            <h2 id="map-heading">Учебный участок у села Бесагаш</h2>
+            <p class="note">Талгарский район, Алматинская область · 360 × 240 м</p>
+          </div>
+          <fieldset class="route-options">
+            <legend>Траектория на карте</legend>
+            <div class="route-option-list">
+              <label><input type="radio" name="route" value="circle" checked><span>Круговая</span></label>
+              <label><input type="radio" name="route" value="eight"><span>Восьмёрка</span></label>
+              <label><input type="radio" name="route" value="custom"><span>Произвольная</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <figure class="route-map">
+          <div class="map-surface">
+            <canvas id="route-map" width="810" height="550" role="img" aria-label="Учебная карта маршрута" aria-describedby="map-note"></canvas>
+          </div>
+          <figcaption>
+            <ul class="map-legend" aria-label="Условные обозначения">
+              <li><span class="legend-start" aria-hidden="true"></span>Старт</li>
+              <li><span class="legend-goal" aria-hidden="true"></span>Цель</li>
+              <li><span class="legend-route" aria-hidden="true"></span>Маршрут</li>
+              <li><span class="legend-coverage" aria-hidden="true"></span>Зона съёмки</li>
+              <li><span class="legend-obstacle" aria-hidden="true"></span>Препятствия</li>
+            </ul>
+            <p class="note" id="map-note">Схема условная. Границы поля, положение препятствий, старт и цель заданы для симуляции. Клетка 10 × 10 м. Старт в клетке 3/21, цель в 34/4 (столбец/строка).</p>
+          </figcaption>
+        </figure>
+        <p id="selected-route-summary" class="route-summary" role="status"></p>
+        <div id="waypoint-editor" class="waypoint-editor" hidden>
+          <h3>Промежуточные точки</h3>
+          <p class="note">Нажмите на свободную клетку карты или введите номер столбца и строки. Точки посещаются в порядке добавления, максимум 12.</p>
+          <form id="waypoint-form" class="waypoint-form">
+            <label>Столбец <input id="waypoint-x" name="x" type="number" min="1" max="36" step="1" required></label>
+            <label>Строка <input id="waypoint-y" name="y" type="number" min="1" max="24" step="1" required></label>
+            <button class="action" type="submit">Добавить точку</button>
+          </form>
+          <div class="control-buttons">
+            <button class="action secondary" id="remove-waypoint" type="button">Удалить последнюю</button>
+            <button class="action secondary" id="clear-waypoints" type="button">Очистить точки</button>
+            <button class="action secondary" id="reset-waypoints" type="button">Вернуть пример</button>
+          </div>
+          <p class="note" id="waypoint-list"></p>
+          <p class="note status-line" id="waypoint-status" role="status"></p>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="comparison-heading">
+        <div class="route-header">
+          <div>
+            <h2 id="comparison-heading">Сравнение маршрутов</h2>
+            <p class="note">У всех вариантов одинаковые старт, цель и зона съёмки в радиусе 20 м от траектории.</p>
+          </div>
+          <label class="route-criterion" for="route-criterion">Критерий выбора
+            <select id="route-criterion">
+              <option value="coverage">Максимум покрытия</option>
+              <option value="length">Минимум расстояния</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap route-table" tabindex="0" role="region" aria-label="Метрики маршрутов">
+          <table>
+            <thead><tr><th scope="col">Траектория</th><th scope="col">Длина, м</th><th scope="col">Охват, %</th><th scope="col">Охват, га</th></tr></thead>
+            <tbody id="route-comparison"></tbody>
+          </table>
+        </div>
+        <p id="route-recommendation" class="route-summary" role="status"></p>
+        <button class="action secondary" id="show-recommended" type="button">Показать на карте</button>
+      </section>
+      <section class="panel explanation" aria-labelledby="method-heading">
+        <h2 id="method-heading">Как строится маршрут</h2>
+        <p>Форма маршрута задаётся промежуточными точками. Алгоритм A* ищет кратчайший путь по сетке между соседними точками и обходит закрытые клетки. Переходы по диагонали разрешены, если обе смежные клетки свободны. Контрольная точка круга или восьмёрки, попавшая в препятствие, переносится в ближайшую свободную клетку.</p>
+        <p>Охват считается по свободным клеткам, чьи центры находятся в пределах 20 м от пути. Каждая клетка учитывается один раз. Выбор сравнивает три рассчитанных варианта. При равном охвате выигрывает более короткий маршрут, при равной длине — маршрут с большим охватом.</p>
+      </section>
+      <noscript><p>Для расчёта маршрутов включите JavaScript.</p></noscript>
+      <div class="page-links">
+        <a class="action secondary" href="../index.html">Предыдущий этап</a>
+        <a class="action" href="03-upravlenie.html">Следующий этап</a>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div>DRON <span>Проектирование интеллектуальных систем управления</span></div>
+  </footer>
+</body>
+</html>

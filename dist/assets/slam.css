@@ -1,0 +1,69 @@
+.slam-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 228px);
+  align-items: start;
+  gap: 20px;
+  margin-top: 17px;
+}
+
+.slam-figure { min-width: 0; margin: 0; }
+#slam-map { width: 100%; height: auto; display: block; }
+
+.slam-controls {
+  display: grid;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.slam-controls label { color: var(--muted); font-size: .9rem; }
+.slam-controls label[for="slam-route"] { display: grid; gap: 5px; }
+.slam-controls select {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 9px;
+  border: 1px solid #c5cbd2;
+  border-radius: 6px;
+  background: #fff;
+  color: #252a31;
+  font: inherit;
+}
+.slam-check { display: flex; align-items: start; gap: 6px; }
+.slam-check input, .slam-timeline input { accent-color: var(--accent); }
+.slam-controls .action { padding-inline: 11px; }
+.slam-controls .control-buttons { gap: 7px; }
+.slam-controls .slam-status { margin: 0; }
+
+.map-legend .slam-legend-estimate { height: 3px; background: #167487; }
+.map-legend .slam-legend-odometry { height: 0; border-top: 2px dashed #9b5725; }
+.map-legend .slam-legend-reference { height: 0; border-top: 2px dotted #64686a; }
+.slam-legend-landmark { background: #e6b967; border: 1px solid #8c6427; transform: rotate(45deg) scale(.7); }
+
+.slam-timeline {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  margin-top: 17px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.slam-timeline input { width: 100%; grid-column: 1 / -1; margin: 0; }
+.slam-timeline output { color: var(--accent); font-variant-numeric: tabular-nums; }
+.slam-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 20px 0 0; }
+.slam-metrics div { min-width: 0; padding: 9px 0; border-top: 1px solid var(--line); }
+.slam-metrics dt { min-height: 2.1em; color: var(--muted); font-size: .87rem; line-height: 1.25; }
+.slam-metrics dd { margin: 5px 0 0; font-size: 1.28rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.slam-table { margin-top: 14px; }
+.slam-table tbody th { background: #fff; color: inherit; font-size: .94rem; font-weight: 550; }
+.slam-table tbody tr:last-child th { border-bottom: 0; }
+
+@media (max-width: 770px) {
+  .slam-workspace { grid-template-columns: minmax(0, 1fr); }
+  .slam-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slam-controls .control-buttons, .slam-controls .slam-status { grid-column: 1 / -1; }
+}
+@media (max-width: 525px) {
+  .slam-controls, .slam-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slam-controls label[for="slam-route"] { grid-column: 1 / -1; }
+}

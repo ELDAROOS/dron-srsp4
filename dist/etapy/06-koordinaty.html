@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Преобразование координат | DRON</title>
+  <link rel="stylesheet" href="../assets/app.css">
+  <link rel="stylesheet" href="../assets/coordinates.css">
+  <script src="../assets/geodesy.js" defer></script>
+  <script src="../assets/coordinates-page.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand">DRON</a>
+      <nav aria-label="Этапы проекта">
+        <ol>
+          <li><a href="../index.html">Данные</a></li>
+          <li><a href="02-trassa.html">Маршрут</a></li>
+          <li><a href="03-upravlenie.html">Полёт</a></li>
+          <li><a href="04-obekty.html">Объекты</a></li>
+          <li><a href="05-karta.html">Карта</a></li>
+          <li><a href="06-koordinaty.html" aria-current="page">Координаты</a></li>
+          <li><a href="07-reshenie.html">Решения</a></li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="stage-title">
+      <div class="hero-copy">
+        <p class="kicker">Этап 6 из 7</p>
+        <h1 id="stage-title">Преобразование координат</h1>
+        <p class="lead">Преобразуйте широту, долготу и высоту в метры относительно выбранной точки отсчёта или восстановите координаты по локальным смещениям.</p>
+      </div>
+    </section>
+    <div class="content">
+      <section class="panel" aria-labelledby="coordinates-heading">
+        <h2 id="coordinates-heading">Калькулятор WGS‑84 ↔ ENU</h2>
+        <p class="note">ENU измеряет смещение на восток (E), на север (N) и вверх (U). Высота WGS‑84 отсчитывается от эллипсоида. Начало координат в примере задано условно.</p>
+        <form id="coordinates-form" novalidate>
+          <fieldset class="coordinates-direction">
+            <legend>Направление преобразования</legend>
+            <div class="control-buttons">
+              <label><input type="radio" name="coordinate-direction" value="forward" checked> WGS‑84 → ENU</label>
+              <label><input type="radio" name="coordinate-direction" value="reverse"> ENU → WGS‑84</label>
+            </div>
+          </fieldset>
+          <div class="coordinates-form-grid">
+            <fieldset class="coordinates-fields">
+              <legend>Точка отсчёта</legend>
+              <label for="origin-lat">Широта, ° <input id="origin-lat" inputmode="decimal" value="43.303000" autocomplete="off"></label>
+              <label for="origin-lon">Долгота, ° <input id="origin-lon" inputmode="decimal" value="77.041000" autocomplete="off"></label>
+              <label for="origin-height">Высота, м <input id="origin-height" inputmode="decimal" value="700" autocomplete="off"></label>
+            </fieldset>
+            <fieldset class="coordinates-fields" id="coordinate-geographic">
+              <legend>Входная точка WGS‑84</legend>
+              <label for="point-lat">Широта, ° <input id="point-lat" inputmode="decimal" value="43.302100" autocomplete="off"></label>
+              <label for="point-lon">Долгота, ° <input id="point-lon" inputmode="decimal" value="77.043100" autocomplete="off"></label>
+              <label for="point-height">Высота, м <input id="point-height" inputmode="decimal" value="706" autocomplete="off"></label>
+            </fieldset>
+            <fieldset class="coordinates-fields" id="coordinate-local" hidden>
+              <legend>Входная точка ENU</legend>
+              <label for="point-east">Восток E, м <input id="point-east" inputmode="decimal" value="100" autocomplete="off"></label>
+              <label for="point-north">Север N, м <input id="point-north" inputmode="decimal" value="-25" autocomplete="off"></label>
+              <label for="point-up">Верх U, м <input id="point-up" inputmode="decimal" value="0" autocomplete="off"></label>
+            </fieldset>
+          </div>
+          <div class="control-buttons coordinates-actions">
+            <button class="action" type="submit">Преобразовать</button>
+            <button class="action secondary" id="coordinate-example" type="button">Вернуть пример</button>
+          </div>
+          <p class="note status-line" id="coordinate-status" role="status"></p>
+        </form>
+        <div class="coordinates-result" id="coordinate-result" hidden>
+          <h3>Результат <span id="coordinate-system"></span></h3>
+          <dl class="coordinate-values">
+            <div><dt id="result-label-first"></dt><dd id="result-first"></dd></div>
+            <div><dt id="result-label-second"></dt><dd id="result-second"></dd></div>
+            <div><dt id="result-label-third"></dt><dd id="result-third"></dd></div>
+          </dl>
+          <dl class="coordinate-checks">
+            <div><dt>Горизонтальное смещение</dt><dd id="coordinate-distance"></dd></div>
+            <div><dt>Разница со сферической моделью по E/N</dt><dd id="coordinate-approximation"></dd></div>
+            <div><dt>Невязка при обратном ходе</dt><dd id="coordinate-roundtrip"></dd></div>
+          </dl>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="coordinate-control-heading">
+        <h2 id="coordinate-control-heading">Контрольные точки карты</h2>
+        <p class="note" id="coordinate-control-source"></p>
+        <div class="table-wrap coordinate-table" tabindex="0" role="region" aria-label="Преобразованные координаты ориентиров">
+          <table>
+            <thead><tr><th scope="col">Точка</th><th scope="col">E, м</th><th scope="col">N, м</th><th scope="col">Широта, °</th><th scope="col">Долгота, °</th><th scope="col">Высота, м</th><th scope="col">Невязка</th></tr></thead>
+            <tbody id="coordinate-controls"></tbody>
+          </table>
+        </div>
+        <p class="note" id="coordinate-control-note">Поворот карты принят равным нулю, начало ENU находится в верхнем левом углу. На карте X растёт вправо, Y — вниз, поэтому E = X, N = −Y. Для этих точек принято U = 0.</p>
+      </section>
+      <section class="panel explanation" aria-labelledby="coordinate-method-heading">
+        <h2 id="coordinate-method-heading">Как рассчитываются координаты</h2>
+        <p>Калькулятор переводит широту, долготу и высоту WGS‑84 в координаты относительно центра Земли (ECEF). Затем вычитает положение точки отсчёта и поворачивает вектор в систему ENU. Обратное преобразование выполняет эти операции в обратном порядке.</p>
+        <p>Для сравнения тот же расчёт выполняется на сфере. Разница показывает, насколько выбор модели Земли меняет горизонтальное смещение. Невязка обратного хода проверяет вычисления. Точность позиционирования зависит от качества GPS и привязки карты.</p>
+      </section>
+      <noscript><p>Для преобразования координат включите JavaScript.</p></noscript>
+      <div class="page-links">
+        <a class="action secondary" href="05-karta.html">Предыдущий этап</a>
+        <a class="action" href="07-reshenie.html">Следующий этап</a>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div>DRON <span>Проектирование интеллектуальных систем управления</span></div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Управление полётом | DRON</title>
+  <link rel="stylesheet" href="../assets/app.css">
+  <link rel="stylesheet" href="../assets/route.css">
+  <link rel="stylesheet" href="../assets/flight.css">
+  <script src="../assets/route-planner.js" defer></script>
+  <script src="../assets/field-map.js" defer></script>
+  <script src="../assets/flight-model.js" defer></script>
+  <script src="../assets/flight-page.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand">DRON</a>
+      <nav aria-label="Этапы проекта">
+        <ol>
+          <li><a href="../index.html">Данные</a></li>
+          <li><a href="02-trassa.html">Маршрут</a></li>
+          <li><a href="03-upravlenie.html" aria-current="page">Полёт</a></li>
+          <li><a href="04-obekty.html">Объекты</a></li>
+          <li><a href="05-karta.html">Карта</a></li>
+          <li><a href="06-koordinaty.html">Координаты</a></li>
+          <li><a href="07-reshenie.html">Решения</a></li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="stage-title">
+      <div class="hero-copy">
+        <p class="kicker">Этап 3 из 7</p>
+        <h1 id="stage-title">Управление полётом</h1>
+        <p class="lead">Запустите учебный полёт и сравните заданную траекторию с движением дрона под управлением PID-регулятора.</p>
+      </div>
+    </section>
+    <div class="content">
+      <section class="panel" aria-labelledby="simulator-heading">
+        <h2 id="simulator-heading">Симулятор полёта</h2>
+        <p class="note" id="flight-route-info">Учебный участок у села Бесагаш · 360 × 240 м</p>
+        <div class="flight-workspace">
+          <figure class="route-map flight-map">
+            <div class="map-surface">
+              <canvas id="flight-map" width="810" height="550" role="img" aria-label="Карта учебного полёта" aria-describedby="flight-map-note"></canvas>
+            </div>
+            <figcaption>
+              <ul class="map-legend" aria-label="Условные обозначения">
+                <li><span class="legend-plan" aria-hidden="true"></span>План</li>
+                <li><span class="legend-flight" aria-hidden="true"></span>Фактический путь</li>
+                <li><span class="legend-reference" aria-hidden="true"></span>Заданная точка</li>
+                <li><span class="legend-aircraft" aria-hidden="true"></span>Дрон и направление</li>
+              </ul>
+              <p class="note" id="flight-map-note">Карта и препятствия из второго этапа. Полёт ускорен в 12 раз.</p>
+            </figcaption>
+          </figure>
+          <div class="flight-controls">
+            <label for="flight-route">Траектория
+              <select id="flight-route">
+                <option value="circle">Круговая</option>
+                <option value="eight">Восьмёрка</option>
+                <option value="custom">Произвольная</option>
+              </select>
+            </label>
+            <label for="flight-speed">Заданная скорость
+              <select id="flight-speed">
+                <option value="5">5 м/с</option>
+                <option value="7" selected>7 м/с</option>
+                <option value="9">9 м/с</option>
+              </select>
+            </label>
+            <label for="flight-wind">Условия
+              <select id="flight-wind">
+                <option value="calm">Штиль</option>
+                <option value="gusts">Боковые порывы</option>
+              </select>
+            </label>
+            <div class="control-buttons flight-buttons">
+              <button class="action" id="flight-start" type="button">Запустить</button>
+              <button class="action secondary" id="flight-reset" type="button" disabled>Сбросить</button>
+            </div>
+            <p class="flight-status" id="flight-status" role="status">Готов к запуску.</p>
+          </div>
+        </div>
+        <div class="flight-progress">
+          <label for="flight-progress">Выполнение плана <span id="flight-progress-text">0%</span></label>
+          <progress id="flight-progress" max="100" value="0"></progress>
+        </div>
+        <dl class="flight-metrics">
+          <div><dt>Скорость, м/с</dt><dd id="flight-actual-speed">0</dd></div>
+          <div><dt>Курс</dt><dd id="flight-heading">—</dd></div>
+          <div><dt>Ошибка сейчас, м</dt><dd id="flight-error">0</dd></div>
+          <div><dt>Средняя ошибка, м</dt><dd id="flight-mean-error">0</dd></div>
+          <div><dt>Макс. ошибка, м</dt><dd id="flight-max-error">0</dd></div>
+          <div><dt>Время полёта</dt><dd id="flight-time">0:00</dd></div>
+        </dl>
+      </section>
+      <section class="panel explanation" aria-labelledby="controller-heading">
+        <h2 id="controller-heading">Что корректирует PID</h2>
+        <p>В каждый момент регулятор сравнивает положение дрона с заданной точкой, которая движется по маршруту. P реагирует на текущую ошибку, I компенсирует накопленное смещение, а D учитывает, как быстро меняется ошибка. Команда ускорения рассчитывается по двум осям, поэтому меняются и скорость, и направление.</p>
+        <p>Ошибка на панели — расстояние до заданной точки в тот же момент. При достижении цели симуляция проверяет, что дрон приблизился к ней на 1 м и замедлился до 0,8 м/с. Если дрон заходит в препятствие или покидает поле, полёт прерывается. Высота и динамика моторов в этой двумерной модели не моделируются.</p>
+      </section>
+      <noscript><p>Для запуска симуляции включите JavaScript.</p></noscript>
+      <div class="page-links">
+        <a class="action secondary" href="02-trassa.html">Предыдущий этап</a>
+        <a class="action" href="04-obekty.html">Следующий этап</a>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div>DRON <span>Проектирование интеллектуальных систем управления</span></div>
+  </footer>
+</body>
+</html>
