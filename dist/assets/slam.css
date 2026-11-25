@@ -14,7 +14,6 @@
   gap: 13px;
   padding: 15px;
   border: 1px solid var(--line);
-  border-radius: 8px;
   background: var(--surface);
 }
 .slam-controls label { color: var(--muted); font-size: .9rem; }
@@ -24,7 +23,6 @@
   min-height: 40px;
   padding: 7px 9px;
   border: 1px solid #c5cbd2;
-  border-radius: 6px;
   background: #fff;
   color: #252a31;
   font: inherit;
@@ -51,12 +49,11 @@
 .slam-timeline input { width: 100%; grid-column: 1 / -1; margin: 0; }
 .slam-timeline output { color: var(--accent); font-variant-numeric: tabular-nums; }
 .slam-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 20px 0 0; }
-.slam-metrics div { min-width: 0; padding: 9px 0; border-top: 1px solid var(--line); }
+.slam-metrics div { min-width: 0; padding: 9px 0; }
 .slam-metrics dt { min-height: 2.1em; color: var(--muted); font-size: .87rem; line-height: 1.25; }
 .slam-metrics dd { margin: 5px 0 0; font-size: 1.28rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .slam-table { margin-top: 14px; }
-.slam-table tbody th { background: #fff; color: inherit; font-size: .94rem; font-weight: 550; }
-.slam-table tbody tr:last-child th { border-bottom: 0; }
+.slam-table tbody th { background: inherit; color: inherit; font-size: .94rem; font-weight: 550; }
 
 @media (max-width: 770px) {
   .slam-workspace { grid-template-columns: minmax(0, 1fr); }

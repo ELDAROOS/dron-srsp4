@@ -2,7 +2,6 @@
   min-width: 0;
   margin: 0;
   border: 1px solid var(--line);
-  border-radius: 7px;
   padding: 13px 14px 15px;
 }
 
@@ -21,7 +20,6 @@
   min-height: 40px;
   padding: 7px 8px;
   border: 1px solid #c5cbd2;
-  border-radius: 5px;
   background: #fff;
   color: #252a31;
   font-variant-numeric: tabular-nums;
@@ -29,17 +27,16 @@
 .coordinates-fields input[aria-invalid="true"] { border-color: #9f332c; }
 .coordinates-actions { margin-top: 15px; }
 
-.coordinates-result { margin-top: 16px; padding: clamp(15px, 3vw, 25px); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.coordinates-result { margin-top: 16px; padding: clamp(15px, 3vw, 25px); background: var(--surface); border: 1px solid var(--line); }
 .coordinates-result h3 { margin: 0 0 14px; font-size: 1.14rem; }
 .coordinate-values, .coordinate-checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 15px; margin: 0; }
 .coordinate-values dt, .coordinate-checks dt { color: var(--muted); font-size: .9rem; }
 .coordinate-values dd, .coordinate-checks dd { margin: 4px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .coordinate-values dd { font-size: clamp(1.15rem, 2.5vw, 1.8rem); overflow-wrap: anywhere; }
-.coordinate-checks { margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--line); }
+.coordinate-checks { margin-top: 15px; padding-top: 12px; }
 .coordinate-checks dd { font-size: .95rem; }
 .coordinate-table { margin: 13px 0; }
-.coordinate-table tbody th { background: #fff; color: inherit; font-size: .94rem; font-weight: 550; }
-.coordinate-table tbody tr:last-child th { border-bottom: 0; }
+.coordinate-table tbody th { background: inherit; color: inherit; font-size: .94rem; font-weight: 550; }
 
 @media (max-width: 720px) {
   .coordinates-form-grid { grid-template-columns: 1fr; }
